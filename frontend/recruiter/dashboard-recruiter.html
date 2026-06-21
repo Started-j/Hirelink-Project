@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - HireLink</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/recruiter/css/dashboard-recruiter.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <img src="../js/assets/Hire.png" alt="HireLink Logo">
+            <span>HireLink</span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="#" id="dashboardLink">Dashboard</a></li>
+                <li><a href="#" id="jobsLink">Job Postings</a></li>
+                <li><a href="#" id="applicantsLink">Applicants</a></li>
+                <li><a href="#" id="logoutBtn" class="signup-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="company-info">
+                <div class="company-logo">
+                    <span id="companyInitial">C</span>
+                </div>
+                <h3 id="companyName">Company</h3>
+                <p id="recruiterPosition">Recruiter</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="overview">
+                    <span class="icon">📊</span>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-section="post-job">
+                    <span class="icon">➕</span>
+                    <span>Post Job</span>
+                </button>
+                <button class="nav-item" data-section="job-postings">
+                    <span class="icon">💼</span>
+                    <span>Job Postings</span>
+                </button>
+                <button class="nav-item" data-section="applicants">
+                    <span class="icon">👥</span>
+                    <span>Applicants</span>
+                </button>
+                <button class="nav-item" data-section="profile">
+                    <span class="icon">👤</span>
+                    <span>Company Profile</span>
+                </button>
+                <button class="nav-item" data-section="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <button class="logout-btn" id="logoutBtnSidebar">Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section class="content-section active" data-content="overview">
+                <div class="section-header">
+                    <h2>Recruiter Dashboard</h2>
+                    <p>Manage your hiring process</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Stats Cards -->
+                    <div class="stat-card">
+                        <div class="stat-icon">💼</div>
+                        <div class="stat-content">
+                            <h4>Active Job Postings</h4>
+                            <p class="stat-value" id="activeJobs">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-content">
+                            <h4>Total Applicants</h4>
+                            <p class="stat-value" id="totalApplicants">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-content">
+                            <h4>Shortlisted</h4>
+                            <p class="stat-value" id="shortlistedApplicants">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <h4>Interviews Scheduled</h4>
+                            <p class="stat-value" id="interviewsScheduled">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="recent-activity">
+                    <h3>Recent Applications</h3>
+                    <div class="activity-list" id="activityList">
+                        <p class="empty-state">No recent applications</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Post Job Section -->
+            <section class="content-section" data-content="post-job">
+                <div class="section-header">
+                    <h2>Post New Job</h2>
+                    <p>Create a new job posting</p>
+                </div>
+
+                <form class="job-form" id="jobForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Job Title</label>
+                            <input type="text" name="jobTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Type</label>
+                            <select name="jobType" required>
+                                <option value="">Select Type</option>
+                                <option value="internship">Internship</option>
+                                <option value="fulltime">Full Time</option>
+                                <option value="parttime">Part Time</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Salary Range</label>
+                            <input type="text" name="salary" placeholder="e.g., 5-8 LPA">
+                        </div>
+                        <div class="form-group">
+                            <label>Experience Required</label>
+                            <input type="text" name="experience" placeholder="e.g., 0-2 years">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Description</label>
+                        <textarea name="description" rows="6" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Required Skills (comma separated)</label>
+                        <textarea name="skills" placeholder="e.g., JavaScript, React, Node.js"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" required>
+                    </div>
+
+                    <button type="submit" class="btn">Post Job</button>
+                </form>
+            </section>
+
+            <!-- Job Postings Section -->
+            <section class="content-section" data-content="job-postings">
+                <div class="section-header">
+                    <h2>Job Postings</h2>
+                    <p>Manage your job listings</p>
+                </div>
+
+                <div class="jobs-list" id="jobsList">
+                    <p class="empty-state">No job postings yet. <a href="#" onclick="switchSection('post-job')">Post a job</a></p>
+                </div>
+            </section>
+
+            <!-- Applicants Section -->
+            <section class="content-section" data-content="applicants">
+                <div class="section-header">
+                    <h2>Applicants</h2>
+                    <p>Review and manage applicants</p>
+                </div>
+
+                <div class="applicants-list" id="applicantsList">
+                    <p class="empty-state">No applicants yet</p>
+                </div>
+            </section>
+
+            <!-- Company Profile Section -->
+            <section class="content-section" data-content="profile">
+                <div class="section-header">
+                    <h2>Company Profile</h2>
+                    <p>Update your company information</p>
+                </div>
+
+                <form class="profile-form" id="companyForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company Name</label>
+                            <input type="text" id="companyNameInput" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Company Website</label>
+                            <input type="url" id="companyWebsite">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Recruiter Name</label>
+                            <input type="text" id="recruiterName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Recruiter Position</label>
+                            <input type="text" id="recruiterPositionInput">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Email</label>
+                        <input type="email" id="companyEmail" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Phone</label>
+                        <input type="tel" id="companyPhone">
+                    </div>
+
+                    <button type="submit" class="btn">Update Profile</button>
+                </form>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="content-section" data-content="settings">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                    <p>Manage your account preferences</p>
+                </div>
+
+                <div class="settings-group">
+                    <h4>Notification Preferences</h4>
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked>
+                        Email notifications for new applications
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked>
+                        Notification for candidate responses
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <h4>Account Settings</h4>
+                    <button class="btn-secondary">Change Password</button>
+                    <button class="btn-danger">Delete Account</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="success-message">
+        <span id="successText"></span>
+        <button class="close-btn" onclick="closeMessage()">&times;</button>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="error-message">
+        <span id="errorText"></span>
+        <button class="close-btn" onclick="closeErrorMessage()">&times;</button>
+    </div>
+
+    <footer class="hirelink-footer">
+        <p>&copy; 2025 HireLink. All rights reserved.</p>
+    </footer>
+
+    <script src="js/dashboard-recruiter.js"></script>
+</body>
+</html>

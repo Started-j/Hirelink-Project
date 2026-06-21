@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPO Master Console | University Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --tpo-blue: #1e3a8a; --tpo-orange: #ff8533; }
+        .bg-tpo-blue { background-color: var(--tpo-blue); }
+        .bg-tpo-orange { background-color: var(--tpo-orange); }
+        .text-tpo-orange { color: var(--tpo-orange); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .table-responsive::-webkit-scrollbar { height: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans">
+
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-72 bg-tpo-blue text-white hidden lg:flex flex-col shadow-2xl z-30">
+            <div class="p-6 border-b border-blue-900/50 flex flex-col items-center">
+                <div class="bg-white p-2 rounded-xl mb-3 shadow-lg">
+                    <img src="../js/assets/Hire.png" alt="Logo" class="h-14 w-auto object-contain">
+                </div>
+                <h1 class="text-xs font-black tracking-widest uppercase text-blue-200 text-center"> Admin Dashboard</h1>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2 mt-4">
+                <button onclick="openTab(event, 'dash')" class="tab-link active w-full flex items-center p-3 bg-tpo-orange text-white rounded-xl shadow-lg transition-all">
+                    <i class="fas fa-chart-line mr-3 w-6 text-center"></i><span class="font-bold text-sm">Overview</span>
+                </button>
+                <button onclick="openTab(event, 'students')" class="tab-link w-full flex items-center p-3 text-blue-100 hover:bg-blue-800 rounded-xl transition-all">
+                    <i class="fas fa-user-graduate mr-3 w-6 text-center"></i><span class="font-bold text-sm">Student Status</span>
+                </button>
+                <button onclick="openTab(event, 'drives')" class="tab-link w-full flex items-center p-3 text-blue-100 hover:bg-blue-800 rounded-xl transition-all">
+                    <i class="fas fa-briefcase mr-3 w-6 text-center"></i><span class="font-bold text-sm">Placement Drives</span>
+                </button>
+                <button onclick="openTab(event, 'selection-report')" class="tab-link w-full flex items-center p-3 text-blue-100 hover:bg-blue-800 rounded-xl transition-all">
+                    <i class="fas fa-file-invoice mr-3 w-6 text-center"></i><span class="font-bold text-sm">Selection Reports</span>
+                </button>
+                <button onclick="openTab(event, 'round-selection')" class="tab-link w-full flex items-center p-3 text-blue-100 hover:bg-blue-800 rounded-xl transition-all">
+                    <i class="fas fa-star mr-3 w-6 text-center"></i><span class="font-bold text-sm">Round Selection</span>
+                </button>
+            </nav>
+
+            <div class="p-6 bg-blue-950/50 flex items-center border-t border-blue-900 mt-auto">
+                <div class="w-10 h-10 rounded-full bg-tpo-orange flex items-center justify-center font-bold mr-3 shadow-lg">AD</div>
+                <div class="text-xs">
+                    <p class="font-bold">Admin Panel</p>
+                    <button id="signOutBtn" class="text-blue-300 hover:text-white transition">Sign Out <i class="fas fa-sign-out-alt ml-1"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="bg-white border-b border-slate-200 h-20 flex items-center justify-between px-8 shrink-0">
+                <h2 id="tab-title" class="text-xl font-black text-slate-800 uppercase tracking-tight">Overview</h2>
+                <div class="flex items-center space-x-6">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-[10px] font-black text-slate-400 uppercase">Current Session</p>
+                        <p class="text-sm font-bold text-tpo-blue">2025-2026</p>
+                    </div>
+                    <button id="newDriveBtn" class="bg-tpo-orange text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition">
+                        <i class="fas fa-plus mr-2"></i> New Drive
+                    </button>
+                    <button id="jobApprovalsBtn" class="bg-tpo-blue text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition">
+                        <i class="fas fa-tasks mr-2"></i> Job Approvals
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-6 md:p-8">
+
+                <div id="dash" class="tab-content active">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Students</p>
+                            <h3 id="statTotalStudents" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-b-green-500">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Recruiters</p>
+                            <h3 id="statTotalRecruiters" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-b-tpo-orange">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Companies</p>
+                            <h3 id="statTotalCompanies" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-tpo-blue p-6 rounded-2xl shadow-lg text-white">
+                            <p class="text-[10px] font-black text-blue-300 uppercase tracking-widest">Pending Companies</p>
+                            <h3 id="statPendingCompanies" class="text-3xl font-black">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Approved Companies</p>
+                            <h3 id="statApprovedCompanies" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Applications</p>
+                            <h3 id="statTotalApplications" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Placed Students</p>
+                            <h3 id="statPlacedStudents" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Unplaced Students</p>
+                            <h3 id="statUnplacedStudents" class="text-3xl font-black text-slate-800">0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="font-black text-slate-800 uppercase text-sm">Company Approval Queue</h4>
+                                <p class="text-sm text-slate-500">Approve or reject recruiter company profiles before they can post jobs.</p>
+                            </div>
+                        </div>
+                        <div id="companyApprovalList" class="space-y-3"></div>
+                        <div id="jobApprovalList" class="space-y-3 mt-6"></div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100"><canvas id="barChart" height="150"></canvas></div>
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 flex justify-center"><div class="w-64"><canvas id="pieChart"></canvas></div></div>
+                    </div>
+                </div>
+
+                <div id="students" class="tab-content">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-6 bg-slate-50 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                            <h4 class="font-bold text-slate-800 uppercase text-sm">Student Enrollment Records</h4>
+                            <div class="flex gap-2">
+                                <input type="text" id="studentInput" onkeyup="filterStudents()" placeholder="Search Name/Department..." class="text-sm px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-tpo-orange w-64">
+                                <select class="text-sm px-4 py-2 border rounded-xl bg-white"><option>All Dept</option><option>CSE</option><option>ECE</option></select>
+                            </div>
+                        </div>
+                        <div class="table-responsive overflow-x-auto">
+                            <table class="w-full text-left" id="studentMasterTable">
+                                <thead class="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <tr>
+                                        <th class="px-8 py-4">Student Name</th>
+                                        <th class="px-8 py-4">Department</th>
+                                        <th class="px-8 py-4">CGPA</th>
+                                        <th class="px-8 py-4">Status</th>
+                                        <th class="px-8 py-4 text-right">View Profile</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentTableBody" class="text-sm divide-y divide-slate-100">
+                                    <tr class="text-center text-slate-400"><td colspan="5" class="py-6">Loading students...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="drives" class="tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all border-t-4 border-t-tpo-orange">
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="h-12 w-12 bg-slate-50 border rounded-xl flex items-center justify-center font-bold text-tpo-blue">Z</div>
+                                    <span class="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-black uppercase rounded-lg italic">Feb 28, 2026</span>
+                                </div>
+                                <h4 class="font-black text-slate-800 text-lg">Zscaler Tech Drive</h4>
+                                <p class="text-xs text-slate-400 mb-6">Eligible: B.Tech (All) / 7.0 CGPA+</p>
+                                <div class="space-y-4 mb-6">
+                                    <div class="flex justify-between text-xs font-bold"><span>Applications</span><span class="text-tpo-blue">420/500</span></div>
+                                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-tpo-orange h-full" style="width: 84%"></div></div>
+                                </div>
+                                <button class="w-full py-3 bg-slate-900 text-white rounded-xl text-sm font-bold shadow-lg hover:bg-tpo-blue transition">View Drive Stats</button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all border-t-4 border-t-green-500">
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="h-12 w-12 bg-slate-50 border rounded-xl flex items-center justify-center font-bold text-tpo-blue">M</div>
+                                    <span class="px-2 py-1 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-lg">March 12, 2026</span>
+                                </div>
+                                <h4 class="font-black text-slate-800 text-lg">Microsoft India</h4>
+                                <p class="text-xs text-slate-400 mb-6">Eligible: CSE & IT / 8.5 CGPA+</p>
+                                <div class="space-y-4 mb-6">
+                                    <div class="flex justify-between text-xs font-bold"><span>Applications</span><span class="text-tpo-blue">150/200</span></div>
+                                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-green-500 h-full" style="width: 75%"></div></div>
+                                </div>
+                                <button class="w-full py-3 bg-slate-900 text-white rounded-xl text-sm font-bold shadow-lg hover:bg-tpo-blue transition">Manage Eligibility</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- selection-report duplicated earlier was removed to avoid ID conflicts -->
+
+                <div id="round-selection" class="tab-content">
+                    <div class="space-y-6">
+                        <!-- Create New Round Section -->
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6">Create Selection Round</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Round Name</label>
+                                    <input type="text" id="roundName" placeholder="e.g., Aptitude Round 1" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-tpo-orange">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Drive</label>
+                                    <select id="driveSelect" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-tpo-orange">
+                                        <option>Select Drive</option>
+                                        <option>Zscaler Tech Drive</option>
+                                        <option>Microsoft India</option>
+                                        <option>Google</option>
+                                        <option>Amazon</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Round Type</label>
+                                    <select id="roundType" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-tpo-orange">
+                                        <option>Aptitude</option>
+                                        <option>Technical</option>
+                                        <option>HR</option>
+                                        <option>Group Discussion</option>
+                                        <option>Final Interview</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Date & Time</label>
+                                    <input type="datetime-local" id="roundDateTime" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-tpo-orange">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Cutoff CGPA (Optional)</label>
+                                    <input type="number" id="cutoffCGPA" placeholder="7.0" step="0.1" min="0" max="10" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-tpo-orange">
+                                </div>
+                            </div>
+                            <button onclick="createNewRound()" class="mt-6 w-full py-3 bg-tpo-orange text-white rounded-xl font-bold shadow-lg hover:opacity-90 transition">Create Round</button>
+                        </div>
+
+                        <!-- Manage Selections Section -->
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6">Manage Student Selection</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                                <select id="filterRound" class="px-4 py-3 border border-slate-300 rounded-xl text-sm">
+                                    <option>All Rounds</option>
+                                    <option>Aptitude Round 1</option>
+                                    <option>Technical Round</option>
+                                    <option>HR Round</option>
+                                </select>
+                                <select id="filterStatus" class="px-4 py-3 border border-slate-300 rounded-xl text-sm">
+                                    <option>All Status</option>
+                                    <option>Cleared</option>
+                                    <option>Rejected</option>
+                                    <option>Pending</option>
+                                    <option>Hired</option>
+                                </select>
+                                <input type="text" id="searchStudent" placeholder="Search by name or roll..." class="px-4 py-3 border border-slate-300 rounded-xl text-sm" onkeyup="filterSelectionTable()">
+                                <button onclick="addStudentToRound()" class="px-4 py-3 bg-tpo-blue text-white rounded-xl font-bold hover:opacity-90">+ Add Student</button>
+                            </div>
+
+                            <div class="overflow-auto rounded-2xl border border-slate-200">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        <tr>
+                                            <th class="px-6 py-4">Roll No</th>
+                                            <th class="px-6 py-4">Student Name</th>
+                                            <th class="px-6 py-4">Dept</th>
+                                            <th class="px-6 py-4">CGPA</th>
+                                            <th class="px-6 py-4">Current Round</th>
+                                            <th class="px-6 py-4">Status</th>
+                                            <th class="px-6 py-4 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="selectionTableBody" class="divide-y divide-slate-100">
+                                        <tr class="hover:bg-slate-50 transition-all">
+                                            <td class="px-6 py-4">CS001</td>
+                                            <td class="px-6 py-4 font-bold text-slate-800">Aryan Khanna</td>
+                                            <td class="px-6 py-4 uppercase text-xs">CSE</td>
+                                            <td class="px-6 py-4 font-bold">8.92</td>
+                                            <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-bold">Aptitude</span></td>
+                                            <td class="px-6 py-4"><select class="px-2 py-1 border border-slate-300 rounded-lg text-xs">
+                                                <option selected>Cleared</option>
+                                                <option>Rejected</option>
+                                                <option>Pending</option>
+                                            </select></td>
+                                            <td class="px-6 py-4 text-right"><button class="text-red-500 hover:text-red-700 text-sm font-bold">Remove</button></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition-all">
+                                            <td class="px-6 py-4">CS045</td>
+                                            <td class="px-6 py-4 font-bold text-slate-800">Maya Rao</td>
+                                            <td class="px-6 py-4 uppercase text-xs">CSE</td>
+                                            <td class="px-6 py-4 font-bold">8.10</td>
+                                            <td class="px-6 py-4"><span class="px-2 py-1 bg-orange-100 text-tpo-orange rounded-lg text-[10px] font-bold">Technical</span></td>
+                                            <td class="px-6 py-4"><select class="px-2 py-1 border border-slate-300 rounded-lg text-xs">
+                                                <option>Cleared</option>
+                                                <option selected>Rejected</option>
+                                                <option>Pending</option>
+                                            </select></td>
+                                            <td class="px-6 py-4 text-right"><button class="text-red-500 hover:text-red-700 text-sm font-bold">Remove</button></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition-all">
+                                            <td class="px-6 py-4">IT023</td>
+                                            <td class="px-6 py-4 font-bold text-slate-800">Raj Patel</td>
+                                            <td class="px-6 py-4 uppercase text-xs">IT</td>
+                                            <td class="px-6 py-4 font-bold">7.85</td>
+                                            <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-[10px] font-bold">HR Round</span></td>
+                                            <td class="px-6 py-4"><select class="px-2 py-1 border border-slate-300 rounded-lg text-xs">
+                                                <option selected>Pending</option>
+                                                <option>Cleared</option>
+                                                <option>Rejected</option>
+                                            </select></td>
+                                            <td class="px-6 py-4 text-right"><button class="text-red-500 hover:text-red-700 text-sm font-bold">Remove</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button onclick="saveSelections()" class="mt-6 w-full py-3 bg-green-600 text-white rounded-xl font-bold shadow-lg hover:bg-green-700 transition">Save All Changes</button>
+                        </div>
+
+                        <!-- Round Analytics -->
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6">Round-wise Analytics</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                                <div class="p-6 bg-blue-50 rounded-2xl border border-blue-200">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase">Total in Rounds</p>
+                                    <h3 class="text-3xl font-black text-slate-800 mt-2">420</h3>
+                                </div>
+                                <div class="p-6 bg-green-50 rounded-2xl border border-green-200">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase">Cleared</p>
+                                    <h3 class="text-3xl font-black text-green-600 mt-2">245</h3>
+                                </div>
+                                <div class="p-6 bg-orange-50 rounded-2xl border border-orange-200">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase">Rejected</p>
+                                    <h3 class="text-3xl font-black text-tpo-orange mt-2">128</h3>
+                                </div>
+                                <div class="p-6 bg-yellow-50 rounded-2xl border border-yellow-200">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase">Pending</p>
+                                    <h3 class="text-3xl font-black text-yellow-600 mt-2">47</h3>
+                                </div>
+                            </div>
+                            <div class="w-full"><canvas id="roundAnalyticsChart" height="80"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="selection-report" class="tab-content">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col items-center">
+                        <div class="text-center mb-8">
+                            <h3 class="text-2xl font-black text-slate-800">Round-wise Selection Funnel</h3>
+                            <p class="text-sm text-slate-400 mt-2">Data based on active sessions</p>
+                        </div>
+                        <div class="w-full lg:w-3/4"><canvas id="roundChart" height="100"></canvas></div>
+                        <div class="w-full lg:w-3/4 mt-6 flex justify-end">
+                            <button id="toggleSelectionTable" class="px-4 py-2 bg-tpo-blue text-white rounded-xl">Show Detailed Selection Table</button>
+                        </div>
+                        <div id="selectionTableContainer" class="w-full lg:w-3/4 mt-6 hidden">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm overflow-auto">
+                                <h4 class="font-bold mb-4">Round-wise Selection Status (Sample)</h4>
+                                <div id="selectionTableWrap"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // TAB LOGIC
+        function openTab(evt, tabName) {
+            document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+            document.querySelectorAll(".tab-link").forEach(link => {
+                link.classList.remove("bg-tpo-orange", "text-white", "shadow-lg");
+                link.classList.add("text-blue-100", "hover:bg-blue-800");
+            });
+            document.getElementById(tabName).classList.add("active");
+            document.getElementById("tab-title").innerText = tabName.replace('-', ' ').toUpperCase();
+            evt.currentTarget.classList.add("bg-tpo-orange", "text-white", "shadow-lg");
+            evt.currentTarget.classList.remove("text-blue-100", "hover:bg-blue-800");
+        }
+
+        // STUDENT SEARCH LOGIC
+        function filterStudents() {
+            let input = document.getElementById("studentInput").value.toUpperCase();
+            let tr = document.getElementById("studentMasterTable").getElementsByTagName("tr");
+            for (let i = 1; i < tr.length; i++) {
+                let nameTd = tr[i].getElementsByTagName("td")[0];
+                let deptTd = tr[i].getElementsByTagName("td")[1];
+                if (nameTd || deptTd) {
+                    let combinedText = (nameTd.innerText + deptTd.innerText).toUpperCase();
+                    tr[i].style.display = combinedText.indexOf(input) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        // ROUND SELECTION FUNCTIONS
+        function createNewRound() {
+            const roundName = document.getElementById('roundName').value;
+            const driveSelect = document.getElementById('driveSelect').value;
+            const roundType = document.getElementById('roundType').value;
+            const roundDateTime = document.getElementById('roundDateTime').value;
+            const cutoffCGPA = document.getElementById('cutoffCGPA').value;
+
+            if (!roundName || driveSelect === 'Select Drive' || !roundDateTime) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            alert(`Round Created: ${roundName}\nDrive: ${driveSelect}\nType: ${roundType}\nDateTime: ${roundDateTime}\nCutoff CGPA: ${cutoffCGPA || 'None'}`);
+            
+            // Clear form
+            document.getElementById('roundName').value = '';
+            document.getElementById('driveSelect').value = 'Select Drive';
+            document.getElementById('roundType').value = 'Aptitude';
+            document.getElementById('roundDateTime').value = '';
+            document.getElementById('cutoffCGPA').value = '';
+        }
+
+        function addStudentToRound() {
+            const name = prompt('Enter student name:');
+            if (name) {
+                const rollNo = prompt('Enter roll number:');
+                if (rollNo) {
+                    alert(`Student ${name} (${rollNo}) added to current round.`);
+                }
+            }
+        }
+
+        function filterSelectionTable() {
+            const searchTerm = document.getElementById('searchStudent').value.toUpperCase();
+            const rows = document.getElementById('selectionTableBody').getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const roll = rows[i].cells[0].textContent.toUpperCase();
+                const name = rows[i].cells[1].textContent.toUpperCase();
+                
+                if (roll.includes(searchTerm) || name.includes(searchTerm)) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+
+        function saveSelections() {
+            alert('All selection changes have been saved successfully!');
+            console.log('Selections saved');
+        }
+
+        // CHARTS INITIALIZATION & DATA LOADING
+        let adminCharts = {};
+        let currentSelectionData = [];
+
+        function renderAdminCharts(stats) {
+            const departmentLabels = Object.keys(stats.departmentStats || {});
+            const departmentData = Object.values(stats.departmentStats || {});
+
+            if (adminCharts.bar) {
+                adminCharts.bar.destroy();
+            }
+            if (adminCharts.pie) {
+                adminCharts.pie.destroy();
+            }
+            if (adminCharts.round) {
+                adminCharts.round.destroy();
+            }
+
+            adminCharts.bar = new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: departmentLabels.length ? departmentLabels : ['No Data'],
+                    datasets: [{ label: 'Students', data: departmentData.length ? departmentData : [0], backgroundColor: '#1e3a8a', borderRadius: 10 }]
+                }
+            });
+            adminCharts.pie = new Chart(document.getElementById('pieChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Placed', 'Unplaced'],
+                    datasets: [{ data: [stats.placedStudents || 0, stats.unplacedStudents || 0], backgroundColor: ['#10b981', '#ff8533'] }]
+                },
+                options: { cutout: '80%' }
+            });
+            adminCharts.round = new Chart(document.getElementById('roundChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Applications', 'Companies', 'Drives'],
+                    datasets: [{ label: 'Counts', data: [stats.totalApplications || 0, stats.totalCompanies || 0, stats.placementDrives || 0], backgroundColor: ['#1e3a8a', '#ff8533', '#10b981'], borderRadius: 15 }] 
+                },
+                options: { indexAxis: 'y' }
+            });
+        }
+
+        function renderRoundAnalyticsChart(stats) {
+            const canvas = document.getElementById('roundAnalyticsChart');
+            if (!canvas) return;
+
+            if (adminCharts.roundAnalytics) {
+                adminCharts.roundAnalytics.destroy();
+            }
+
+            adminCharts.roundAnalytics = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: ['Applications', 'Recruiters', 'Companies', 'Placed'],
+                    datasets: [{
+                        label: 'Current Snapshot',
+                        data: [
+                            stats.totalApplications || 0,
+                            stats.totalRecruiters || 0,
+                            stats.totalCompanies || 0,
+                            stats.placedStudents || 0
+                        ],
+                        borderColor: '#1e3a8a',
+                        backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#ff8533'
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: true } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        function renderSelectionTable(data) {
+            if (!data || data.length === 0) {
+                document.getElementById('selectionTableWrap').innerHTML = '<p class="empty-state">No selection data available</p>';
+                return;
+            }
+
+            const rounds = Object.keys(data[0].rounds || {});
+            let html = '<table class="data-table w-full"><thead><tr>' +
+                '<th>Roll</th><th>Student</th><th>Dept</th>' + rounds.map(r => `<th>${r}</th>`).join('') +
+                '</tr></thead><tbody>';
+
+            html += data.map(s => {
+                return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.dept}</td>` +
+                    rounds.map(r => `<td>${s.rounds[r] || 'NA'}</td>`).join('') +
+                    `</tr>`;
+            }).join('');
+
+            html += '</tbody></table>';
+            document.getElementById('selectionTableWrap').innerHTML = html;
+        }
+
+        window.onload = async () => {
+            await loadAdminDashboard();
+            await loadPendingCompanies();
+            await loadPendingJobs();
+            await loadStudents();
+
+            const toggleButton = document.getElementById('toggleSelectionTable');
+            if (toggleButton) {
+                toggleButton.addEventListener('click', function() {
+                    const container = document.getElementById('selectionTableContainer');
+                    if (container.classList.contains('hidden')) {
+                        renderSelectionTable(currentSelectionData);
+                        container.classList.remove('hidden');
+                        this.textContent = 'Hide Detailed Selection Table';
+                    } else {
+                        container.classList.add('hidden');
+                        this.textContent = 'Show Detailed Selection Table';
+                    }
+                });
+            }
+
+            // Expose functions globally and wire common admin buttons (run after page load)
+            window.openTab = openTab;
+            window.createNewRound = createNewRound;
+            window.addStudentToRound = addStudentToRound;
+            window.filterStudents = filterStudents;
+            window.filterSelectionTable = filterSelectionTable;
+            window.saveSelections = saveSelections;
+            window.openModal = openModal;
+            window.closeModal = closeModal;
+            window.saveStatus = saveStatus;
+            window.generatePDF = generatePDF;
+            // expose approval/load functions used by inline onclicks
+            window.handleCompanyApproval = handleCompanyApproval;
+            window.handleJobApproval = handleJobApproval;
+            window.loadPendingCompanies = loadPendingCompanies;
+            window.loadPendingJobs = loadPendingJobs;
+            window.loadAdminDashboard = loadAdminDashboard;
+            window.loadStudents = loadStudents;
+
+            const signOut = document.getElementById('signOutBtn');
+            if (signOut) signOut.addEventListener('click', () => {
+                localStorage.removeItem('authToken');
+                window.location.href = '/auth/login.html';
+            });
+
+            const newDrive = document.getElementById('newDriveBtn');
+            if (newDrive) newDrive.addEventListener('click', () => {
+                // simple UX: open round creation area
+                openTab({ currentTarget: document.querySelector('.tab-link') }, 'round-selection');
+                document.getElementById('roundName')?.focus();
+            });
+
+            const jobApprovals = document.getElementById('jobApprovalsBtn');
+            if (jobApprovals) jobApprovals.addEventListener('click', () => {
+                window.location.href = '/admin/job-approvals.html';
+            });
+        };
+
+        async function loadPendingCompanies() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/companies?status=pending', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const container = document.getElementById('companyApprovalList');
+                if (!container) return;
+
+                if (!data.success || !data.companies || data.companies.length === 0) {
+                    container.innerHTML = '<p class="text-sm text-slate-500">No pending company approvals.</p>';
+                    return;
+                }
+
+                container.innerHTML = data.companies.map(company => `
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+                        <div>
+                            <p class="font-black text-slate-800">${company.name}</p>
+                            <p class="text-sm text-slate-500">${company.description || 'No description provided'} • ${company.email || 'No email'}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="handleCompanyApproval('${company._id}', 'active')" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white">Approve</button>
+                            <button onclick="handleCompanyApproval('${company._id}', 'inactive')" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Reject</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading pending companies:', error);
+            }
+        }
+
+        async function loadPendingJobs() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/jobs?approvalStatus=pending', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const container = document.getElementById('jobApprovalList');
+                if (!container) return;
+
+                if (!data.success || !data.jobs || data.jobs.length === 0) {
+                    container.innerHTML = '<p class="text-sm text-slate-500">No pending job approvals.</p>';
+                    return;
+                }
+
+                container.innerHTML = data.jobs.map(job => `
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+                        <div>
+                            <p class="font-black text-slate-800">${job.title} — ${job.company?.name || ''}</p>
+                            <p class="text-sm text-slate-500">${job.location} • ${job.jobType}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="handleJobApproval('${job._id}', 'approved')" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white">Approve</button>
+                            <button onclick="handleJobApproval('${job._id}', 'rejected')" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Reject</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading pending jobs:', error);
+            }
+        }
+
+        async function handleJobApproval(jobId, approvalStatus) {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`/api/jobs/${jobId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approvalStatus })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    await loadPendingJobs();
+                    await loadAdminDashboard();
+                } else {
+                    alert(data.message || 'Unable to update job status');
+                }
+            } catch (error) {
+                console.error('Error updating job approval:', error);
+            }
+        }
+
+        async function handleCompanyApproval(companyId, status) {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`/api/companies/${companyId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    await loadPendingCompanies();
+                    await loadAdminDashboard();
+                } else {
+                    alert(data.message || 'Unable to update company status');
+                }
+            } catch (error) {
+                console.error('Error approving company:', error);
+            }
+        }
+
+        async function loadAdminDashboard() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/dashboard/admin', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.stats || {};
+                    currentSelectionData = Array.isArray(data.selectionData) ? data.selectionData : [];
+                    updateMetric('statTotalStudents', stats.totalStudents);
+                    updateMetric('statTotalRecruiters', stats.totalRecruiters);
+                    updateMetric('statTotalCompanies', stats.totalCompanies);
+                    updateMetric('statPendingCompanies', stats.pendingCompanies);
+                    updateMetric('statApprovedCompanies', stats.approvedCompanies);
+                    updateMetric('statTotalApplications', stats.totalApplications);
+                    updateMetric('statPlacedStudents', stats.placedStudents);
+                    updateMetric('statUnplacedStudents', stats.unplacedStudents);
+                    renderAdminCharts(stats);
+                    renderRoundAnalyticsChart(stats);
+                            // render pending jobs if provided by dashboard API
+                            if (Array.isArray(data.pendingJobs) && data.pendingJobs.length) {
+                                const container = document.getElementById('jobApprovalList');
+                                if (container) {
+                                    container.innerHTML = data.pendingJobs.map(job => `
+                                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+                                            <div>
+                                                <p class="font-black text-slate-800">${job.title} — ${job.company?.name || ''}</p>
+                                                <p class="text-sm text-slate-500">${job.location} • ${job.jobType}</p>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button onclick="handleJobApproval('${job._id}', 'approved')" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white">Approve</button>
+                                                <button onclick="handleJobApproval('${job._id}', 'rejected')" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Reject</button>
+                                            </div>
+                                        </div>
+                                    `).join('');
+                                }
+                            }
+                }
+            } catch (error) {
+                console.error('Error loading admin dashboard:', error);
+            }
+        }
+
+        function updateMetric(id, value) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value ?? 0;
+            }
+        }
+
+        // Load students from API
+        async function loadStudents() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/auth/students', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.success && data.students) {
+                    renderStudentTable(data.students);
+                    populateSelectionTable(data.students);
+                }
+            } catch (error) {
+                console.error('Error loading students:', error);
+            }
+        }
+
+        // Render students in master table
+        function renderStudentTable(students) {
+            const tbody = document.getElementById('studentTableBody');
+            if (!students || students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">No students found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => `
+                <tr class="hover:bg-slate-50 transition-all">
+                    <td class="px-8 py-4 font-bold text-slate-700">${s.name}</td>
+                    <td class="px-8 py-4 uppercase">${s.dept}</td>
+                    <td class="px-8 py-4 italic font-bold">${s.cgpa}</td>
+                    <td class="px-8 py-4">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${s.placedStatus === 'Placed' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-tpo-orange'}">
+                            ${s.placedStatus}${s.placedCompany !== '-' ? ' - ' + s.placedCompany : ''}
+                        </span>
+                    </td>
+                    <td class="px-8 py-4 text-right"><button class="text-slate-400 hover:text-tpo-orange"><i class="fas fa-external-link-alt"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate selection table with real students
+        function populateSelectionTable(students) {
+            const tbody = document.getElementById('selectionTableBody');
+            if (!students || students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">No students available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = students.slice(0, 5).map((s, idx) => `
+                <tr class="hover:bg-slate-50 transition-all">
+                    <td class="px-6 py-4">${s.rollNumber}</td>
+                    <td class="px-6 py-4 font-bold text-slate-800">${s.name}</td>
+                    <td class="px-6 py-4 uppercase text-xs">${s.dept}</td>
+                    <td class="px-6 py-4 font-bold">${s.cgpa}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 ${['bg-blue-100 text-blue-700', 'bg-orange-100 text-tpo-orange', 'bg-green-100 text-green-700'][idx % 3]} rounded-lg text-[10px] font-bold">${['Aptitude', 'Technical', 'HR'][idx % 3]}</span></td>
+                    <td class="px-6 py-4"><select class="px-2 py-1 border border-slate-300 rounded-lg text-xs">
+                        <option>${['Cleared', 'Rejected', 'Pending'][idx % 3]}</option>
+                        <option>Cleared</option>
+                        <option>Rejected</option>
+                        <option>Pending</option>
+                    </select></td>
+                    <td class="px-6 py-4 text-right"><button class="text-red-500 hover:text-red-700 text-sm font-bold">Remove</button></td>
+                </tr>
+            `).join('');
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<button onclick="generatePDF()" class="bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md hover:bg-red-700 transition flex items-center">
+    <i class="fas fa-file-pdf mr-2"></i> Export Official Report
+</button>
+
+<div id="pdf-template" style="display: none;">
+    <div style="padding: 40px; font-family: sans-serif; color: #333;">
+        <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="color: #1e3a8a; margin: 0; font-size: 24px;">UNIVERSITY PLACEMENT CELL</h1>
+            <p style="margin: 5px 0; color: #666;">Annual Placement Performance Report - Session 2025-26</p>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #ff8533;">Executive Summary</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; background: #f9f9f9;">Total Intake</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">1,200 Students</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; background: #f9f9f9;">Total Placed</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">748 Students</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; background: #f9f9f9;">Placement %</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">62.3%</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; background: #f9f9f9;">Highest Package</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">42.5 LPA</td>
+                </tr>
+            </table>
+        </div>
+
+        <div>
+            <h3 style="color: #ff8533;">Department Performance</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: #1e3a8a; color: white;">
+                    <tr>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #1e3a8a;">Department</th>
+                        <th style="padding: 10px; text-align: center; border: 1px solid #1e3a8a;">Students</th>
+                        <th style="padding: 10px; text-align: center; border: 1px solid #1e3a8a;">Placed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="padding: 8px; border: 1px solid #ddd;">Comp. Science</td><td style="text-align: center; border: 1px solid #ddd;">400</td><td style="text-align: center; border: 1px solid #ddd;">320</td></tr>
+                    <tr><td style="padding: 8px; border: 1px solid #ddd;">Information Tech.</td><td style="text-align: center; border: 1px solid #ddd;">300</td><td style="text-align: center; border: 1px solid #ddd;">240</td></tr>
+                    <tr><td style="padding: 8px; border: 1px solid #ddd;">Electronics (ECE)</td><td style="text-align: center; border: 1px solid #ddd;">250</td><td style="text-align: center; border: 1px solid #ddd;">140</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 100px; display: flex; justify-content: space-between;">
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid #333; padding-top: 5px;">Prepared By</div>
+            </div>
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid #333; padding-top: 5px;">TPO Signature</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function generatePDF() {
+        const element = document.getElementById('pdf-template');
+        element.style.display = 'block'; // Show it temporarily for the capture
+        
+        const options = {
+            margin: 0,
+            filename: 'TPO_Placement_Report_2026.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        html2pdf().set(options).from(element).save().then(() => {
+            element.style.display = 'none'; // Hide it again
+        });
+    }
+</script>
+<div id="statusModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-95">
+        <div class="p-6 bg-tpo-blue text-white flex justify-between items-center">
+            <h3 class="font-bold uppercase tracking-tight">Update Student Round</h3>
+            <button onclick="closeModal()" class="text-white/50 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="p-8">
+            <div class="mb-6">
+                <p class="text-xs text-slate-400 font-bold uppercase mb-1">Student Name</p>
+                <p id="modalStudentName" class="text-lg font-black text-slate-800">---</p>
+            </div>
+            
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Move to Next Stage</label>
+            <select id="roundSelect" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-tpo-orange transition-all font-bold text-slate-700 mb-6">
+                <option value="Aptitude">Aptitude Round</option>
+                <option value="Technical">Technical Interview</option>
+                <option value="HR">HR Interview</option>
+                <option value="Selected">🎉 Final Selection</option>
+                <option value="Rejected">❌ Rejected</option>
+            </select>
+
+            <button onclick="saveStatus()" class="w-full py-4 bg-tpo-orange text-white rounded-2xl font-black shadow-lg shadow-orange-200 hover:scale-[1.02] active:scale-95 transition-all">
+                UPDATE STATUS
+            </button>
+        </div>
+    </div>
+</div>
+
+<button onclick="openModal('Aman Singh', 'Technical')" class="bg-blue-50 text-tpo-blue px-4 py-2 rounded-xl text-xs font-bold hover:bg-tpo-blue hover:text-white transition-all">
+    <i class="fas fa-tasks mr-2"></i> Manage Round
+</button>
+
+<script>
+    let currentEditingStudent = "";
+
+    function openModal(name, currentRound) {
+        currentEditingStudent = name;
+        document.getElementById('modalStudentName').innerText = name;
+        document.getElementById('roundSelect').value = currentRound;
+        
+        const modal = document.getElementById('statusModal');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.firstElementChild.classList.remove('scale-95'), 10);
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('statusModal');
+        modal.firstElementChild.classList.add('scale-95');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function saveStatus() {
+        const newRound = document.getElementById('roundSelect').value;
+        
+        // This is where your BACKEND integration happens:
+        // fetch('/api/update-round', { method: 'POST', body: ... })
+        
+        alert(`Status updated for ${currentEditingStudent} to ${newRound}`);
+        
+        // For now, let's just close the modal
+        closeModal();
+    }
+</script>
+</body>
+</html>

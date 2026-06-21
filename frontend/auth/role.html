@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Role</title>
+    <link rel="stylesheet" href="css/role.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <img src="../js/assets/Hire.png" alt="HireLink Logo">
+            <span>HireLink</span>
+        </div>
+
+        <nav>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../institute/institute.html">Institute</a></li>
+                <li><a href="../recruiter/recruiter.html">Recruiter</a></li>
+                <li><a href="../admin/admin.html">Admin</a></li>
+                <li><a href="../student/student.html">Student</a></li>
+                <li><a href="login.html">Login</a></li>
+                <li><a href="register.html" class="signup-btn">Sign in</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="roles-section">
+
+        <!-- Recruiter -->
+        <div class="role-card">
+            <div class="role-label">RECRUITER</div>
+
+            <div class="role-content">
+                <h2>Smart & Streamlined Hiring</h2>
+                <p>
+                    Post openings, review applications, and track
+                    candidate progress with real-time analytics —
+                    all in one dashboard.
+                </p>
+                <a href="register.html?role=recruiter" class="btn">For Recruiters</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Admin -->
+        <div class="role-card">
+            <div class="role-label">ADMIN</div>
+
+            <div class="role-content">
+                <h2>Digitized Placement Management</h2>
+                <p>
+                    Manage student data, schedule drives, and view
+                    placement statistics effortlessly through a
+                    unified interface.
+                </p>
+                <a href="register.html?role=institute" class="btn">For Admin</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Student -->
+        <div class="role-card">
+            <div class="role-label">STUDENT</div>
+
+            <div class="role-content">
+                <h2>Learn, Build & Get Hired</h2>
+                <p>
+                    Create an ATS-friendly resume, track upcoming
+                    drives, and connect with alumni to grow your
+                    career.
+                </p>
+                <a href="register.html?role=student" class="btn">For Student</a>
+            </div>
+        </div>
+
+    </section>
+
+    <script>
+        // Handle role-based registration
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleLinks = document.querySelectorAll('.roles-section .btn');
+            roleLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const role = this.getAttribute('href').split('=')[1];
+                    // Store the selected role in sessionStorage
+                    sessionStorage.setItem('selectedRole', role);
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs | HireLink Recruiter</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/jobs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+     <nav class="navbar">
+    <div class="nav-brand">
+        <img src="js/assets/images/logo.jpeg" alt="Logo">
+        <h1>HireLink</h1>
+    </div>
+    <div class="nav-links">
+        <a href="../index.html">Dashboard</a>
+        <a href="job-management.html">Jobs</a>
+        <a href="applicants.html">Applicants</a>
+        <a href="interviews.html">Interviews</a>
+        <a href="analytics.html">Analytics</a>
+        
+        <a href="company-profile.html">Profile</a>
+        <a href="../student/settings.html" class="nav-settings">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+    </nav>
+    <div class="hero-banner">
+        <div class="hero-title-wrapper" style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+            <img src="js/assets/images/logo.jpeg" alt="Logo" style="width: 50px; border-radius: 8px;">
+            <h2 style="color: #ffffff; margin: 0;">Manage Your Job Postings-Hire Smarter, Not Harder!</h2>
+        </div>
+        <p style="color: #67e8f9; font-weight: 500; margin-top: 10px;">Find the best talent for your team with ease.</p>
+    </div>
+
+    <main class="container">
+        <section class="form-container">
+            <div class="section-title">
+                <i class="fas fa-paper-plane"></i>
+                <h3>Create New Posting</h3>
+            </div>
+            <form id="jobForm" class="colorful-form">
+                <div class="input-row">
+                    <div class="field">
+                        <label>Job Title</label>
+                        <input type="text" id="jobTitle" placeholder="e.g. Software Engineer" required>
+                    </div>
+                    <div class="field">
+                        <label>Location</label>
+                        <input type="text" id="jobLocation" placeholder="e.g. Remote / Pune" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="field">
+                        <label>Salary</label>
+                        <input type="text" id="jobSalary" placeholder="e.g. 12 - 15 LPA">
+                    </div>
+                    <div class="field">
+                        <label>Skills Required</label>
+                        <input type="text" id="jobSkills" placeholder="React, Python, SQL">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Description</label>
+                    <textarea id="jobDesc" rows="4" placeholder="Describe the role..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Launch Job Opening</button>
+            </form>
+        </section>
+
+        <section class="listings-section">
+            <div class="section-title">
+                <i class="fas fa-briefcase"></i>
+                <h3>Live Job Listings</h3>
+            </div>
+            
+            <div class="job-grid" id="jobContainer">
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <span class="tag tech">Technology</span>
+                        <div class="actions">
+                            <i class="fas fa-edit edit-icon"></i>
+                            <i class="fas fa-trash delete-icon" onclick="this.closest('.job-card').remove()"></i>
+                        </div>
+                    </div>
+                    <h4>Frontend Developer</h4>
+                    <p class="location"><i class="fas fa-map-marker-alt"></i> Pune, MH</p>
+                    <div class="job-stats">
+                        <div class="stat">
+                            <span class="val">42</span>
+                            <span class="lbl">Applicants</span>
+                        </div>
+                        <div class="stat">
+                            <span class="val">8</span>
+                            <span class="lbl">In-Review</span>
+                        </div>
+                    </div>
+                    <div class="job-card-footer">
+                        <span class="status-active">● Active</span>
+                        <button class="btn-view">View Applicants</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer" style="text-align: center; padding: 40px; border-top: 1px solid #ddd; background: #fff;">
+        <div class="footer-centered-wrapper" style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+            <img src="js/assets/images/logo.jpeg" alt="Logo" style="width: 40px; border-radius: 5px;">
+            <div class="footer-nav" style="display: flex; gap: 20px;">
+                <a href="../index.html" style="text-decoration: none; color: #666;">Dashboard</a>
+                <a href="job-management.html" style="text-decoration: none; color: #666;">Jobs</a>
+                <a href="applicants.html" style="text-decoration: none; color: #666;">Applicants</a>
+            </div>
+            <p style="color: #999; font-size: 0.9rem;">&copy; 2026 HireLink Recruiter Portal. Built for excellence.</p>
+        </div>
+    </footer>
+
+    <script>
+        const form = document.getElementById('jobForm');
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        async function checkCompanyApproval() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/companies/me', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success && data.company && data.company.status === 'active') {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Launch Job Opening';
+                } else {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Approval Required';
+                }
+            } catch (error) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Approval Required';
+            }
+        }
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('authToken');
+            const payload = {
+                title: document.getElementById('jobTitle').value,
+                description: document.getElementById('jobDesc').value || 'New position',
+                location: document.getElementById('jobLocation').value,
+                salaryRange: { min: 0, max: 0 },
+                skills: (document.getElementById('jobSkills').value || '').split(',').map(item => item.trim()).filter(Boolean)
+            };
+
+            const response = await fetch('/api/jobs', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (data.success) {
+                alert('✅ Job posted successfully.');
+                this.reset();
+            } else {
+                alert(data.message || 'Unable to create job');
+            }
+        });
+
+        checkCompanyApproval();
+    </script>
+
+</body>
+</html>

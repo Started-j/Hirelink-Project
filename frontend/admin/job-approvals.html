@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Approvals - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 font-sans">
+    <div class="max-w-6xl mx-auto p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-black text-slate-800">Pending Job Approvals</h1>
+            <div class="space-x-2">
+                <button id="backBtn" class="px-4 py-2 bg-white border rounded-lg">Back to Dashboard</button>
+                <button id="signOutBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg">Sign Out</button>
+            </div>
+        </div>
+
+        <div id="pendingJobsContainer" class="space-y-4">
+            <p class="text-sm text-slate-500">Loading pending job approvals...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadPendingJobs() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const res = await fetch('/api/jobs?approvalStatus=pending', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                const container = document.getElementById('pendingJobsContainer');
+                if (!data || !data.jobs || data.jobs.length === 0) {
+                    container.innerHTML = '<p class="text-sm text-slate-500">No pending job approvals.</p>';
+                    return;
+                }
+
+                container.innerHTML = data.jobs.map(job => {
+                    const companyStatus = job.company?.status || 'pending';
+                    const approveDisabled = companyStatus !== 'active';
+                    return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between">
+                        <div>
+                            <p class="font-black text-slate-800">${job.title} — ${job.company?.name || ''}</p>
+                            <p class="text-sm text-slate-500">${job.location} • ${job.jobType}</p>
+                            <p class="text-xs text-slate-400 mt-1">Posted: ${new Date(job.createdAt).toLocaleString()}</p>
+                            <p class="text-xs mt-1 ${approveDisabled ? 'text-yellow-600' : 'text-green-600'}">Company status: ${companyStatus}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button ${approveDisabled ? 'disabled' : ''} onclick="handleJobApproval('${job._id}', 'approved')" class="rounded-lg ${approveDisabled ? 'bg-gray-300 text-gray-600' : 'bg-green-600 text-white'} px-3 py-2 text-sm font-bold">Approve</button>
+                            <button onclick="handleJobApproval('${job._id}', 'rejected')" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Reject</button>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+            } catch (err) {
+                console.error('Error loading pending jobs', err);
+                document.getElementById('pendingJobsContainer').innerHTML = '<p class="text-sm text-red-500">Failed to load pending jobs</p>';
+            }
+        }
+
+        async function handleJobApproval(jobId, approvalStatus) {
+            try {
+                const token = localStorage.getItem('authToken');
+                const res = await fetch(`/api/jobs/${jobId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approvalStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    await loadPendingJobs();
+                    alert('Job updated successfully');
+                } else {
+                    alert(data.message || 'Unable to update job status');
+                }
+            } catch (err) {
+                console.error('Error updating job', err);
+                alert('Failed to update job status');
+            }
+        }
+
+        document.getElementById('backBtn').addEventListener('click', () => window.location.href = '/admin/admin.html');
+        document.getElementById('signOutBtn').addEventListener('click', () => { localStorage.removeItem('authToken'); window.location.href = '/auth/login.html'; });
+
+        window.addEventListener('DOMContentLoaded', loadPendingJobs);
+    </script>
+</body>
+</html>

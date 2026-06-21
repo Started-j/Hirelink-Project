@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - HireLink</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/dashboard-student.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <img src="../js/assets/Hire.png" alt="HireLink Logo">
+            <span>HireLink</span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="#" id="dashboardLink">Dashboard</a></li>
+                <li><a href="#" id="jobsLink">Jobs</a></li>
+                <li><a href="#" id="profileLink">Profile</a></li>
+                <li><a href="#" id="logoutBtn" class="signup-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="user-info">
+                <div class="avatar">
+                    <span id="avatarInitial">S</span>
+                </div>
+                <h3 id="userName">Student</h3>
+                <p id="userEmail">student@example.com</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="overview">
+                    <span class="icon">📊</span>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-section="browse-jobs">
+                    <span class="icon">💼</span>
+                    <span>Browse Jobs</span>
+                </button>
+                <button class="nav-item" data-section="applications">
+                    <span class="icon">📝</span>
+                    <span>My Applications</span>
+                </button>
+                <button class="nav-item" data-section="calendar">
+                    <span class="icon">📅</span>
+                    <span>Calendar</span>
+                </button>
+                <button class="nav-item" data-section="alumni">
+                    <span class="icon">👥</span>
+                    <span>Alumni Network</span>
+                </button>
+                <button class="nav-item" data-section="ats">
+                    <span class="icon">📝</span>
+                    <span>ATS Checker</span>
+                </button>
+                <button class="nav-item" data-section="profile">
+                    <span class="icon">👤</span>
+                    <span>Edit Profile</span>
+                </button>
+                <button class="nav-item" data-section="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <button class="logout-btn" id="logoutBtnSidebar">Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section class="content-section active" data-content="overview">
+                <div class="section-header">
+                    <h2>Welcome Back, <span id="welcomeName">Student</span>!</h2>
+                    <p>Here's your placement dashboard</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Stats Cards -->
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <h4>Profile Strength</h4>
+                            <p class="stat-value" id="profileStrength">0%</p>
+                            <div class="progress-bar">
+                                <div class="progress" id="progressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <h4>Applications</h4>
+                            <p class="stat-value" id="totalApplications">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-content">
+                            <h4>Shortlisted</h4>
+                            <p class="stat-value" id="shortlistedCount">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <h4>Placement Status</h4>
+                            <p class="stat-value" id="placementStatus">Not Placed</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-list" id="activityList">
+                        <p class="empty-state">No recent activity</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Browse Jobs Section -->
+            <section class="content-section" data-content="browse-jobs">
+                <div class="section-header">
+                    <h2>Browse Jobs</h2>
+                    <p>Explore available job opportunities</p>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" placeholder="Search jobs..." class="search-box">
+                    <select class="filter-select">
+                        <option value="">All Companies</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">All Roles</option>
+                    </select>
+                </div>
+
+                <div class="jobs-list" id="jobsList">
+                    <p class="empty-state">No jobs available. Check back later!</p>
+                </div>
+            </section>
+
+            <!-- Applications Section -->
+            <section class="content-section" data-content="applications">
+                <div class="section-header">
+                    <h2>My Applications</h2>
+                    <p>Track your job applications</p>
+                </div>
+
+                <div class="applications-list" id="applicationsList">
+                    <p class="empty-state">You haven't applied to any jobs yet</p>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section class="content-section" data-content="profile">
+                <div class="section-header">
+                    <h2>Edit Profile</h2>
+                    <p>Update your information</p>
+                </div>
+
+                <form class="profile-form" id="profileForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="profileFullname" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profileEmail" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Roll Number</label>
+                            <input type="text" id="profileRoll">
+                        </div>
+                        <div class="form-group">
+                            <label>College</label>
+                            <input type="text" id="profileCollege">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Major</label>
+                            <input type="text" id="profileMajor">
+                        </div>
+                        <div class="form-group">
+                            <label>CGPA</label>
+                            <input type="number" id="profileCGPA" step="0.01" min="0" max="10">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Skills (comma separated)</label>
+                        <textarea id="profileSkills" placeholder="e.g., JavaScript, Python, React"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn">Update Profile</button>
+                </form>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="content-section" data-content="settings">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                    <p>Manage your account preferences</p>
+                </div>
+
+                <div class="settings-group">
+                    <h4>Notification Preferences</h4>
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked>
+                        Email notifications for new job matches
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked>
+                        Notification for application status updates
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <h4>Account Settings</h4>
+                    <button class="btn-secondary">Change Password</button>
+                    <button class="btn-danger">Delete Account</button>
+                </div>
+            </section>
+
+            <section class="content-section" data-content="calendar">
+                <div class="section-header">
+                    <h2>Placement Calendar</h2>
+                    <p>Track interviews, tests, and networking activities.</p>
+                </div>
+
+                <div class="calendar-header">
+                    <h3 id="dashboardMonthDisplay">February 2026</h3>
+                    <div class="cal-nav-btns">
+                        <button id="dashboardCalendarPrev" class="nav-btn">&lt;</button>
+                        <button id="dashboardCalendarNext" class="nav-btn">&gt;</button>
+                    </div>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="day-label">Sun</div>
+                    <div class="day-label">Mon</div>
+                    <div class="day-label">Tue</div>
+                    <div class="day-label">Wed</div>
+                    <div class="day-label">Thu</div>
+                    <div class="day-label">Fri</div>
+                    <div class="day-label">Sat</div>
+                    <div id="dashboardCalendarDays" class="days-container"></div>
+                </div>
+
+                <div class="event-sidebar">
+                    <h3>Upcoming Events</h3>
+                    <div class="event-list" id="dashboardEventList"></div>
+                </div>
+            </section>
+
+            <section class="content-section" data-content="alumni">
+                <div class="section-header">
+                    <h2>Alumni Network</h2>
+                    <p>Connect with alumni for mentorship and referrals.</p>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="dashboardAlumniSearch" placeholder="Search by name or company...">
+                </div>
+
+                <div class="alumni-grid" id="dashboardAlumniGrid"></div>
+            </section>
+
+            <section class="content-section" data-content="ats">
+                <div class="section-header">
+                    <h2>ATS Resume Checker</h2>
+                    <p>Improve your resume to pass automated recruiter screening.</p>
+                </div>
+
+                <div class="ats-card">
+                    <div class="icon-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/942/942799.png" width="90" alt="ATS Icon">
+                    </div>
+                    <h3>Analyze Your Resume Performance</h3>
+                    <p>Use trusted tools to score your resume against top employer filters.</p>
+                    <div class="action-box">
+                        <a href="https://www.jobscan.co/" target="_blank" class="scan-btn">
+                            Get Your ATS Score %
+                        </a>
+                    </div>
+                    <div class="steps">
+                        <div class="step"><span>1</span> Upload your resume</div>
+                        <div class="step"><span>2</span> Paste job description</div>
+                        <div class="step"><span>3</span> Improve and retry</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="success-message">
+        <span id="successText"></span>
+        <button class="close-btn" onclick="closeMessage()">&times;</button>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="error-message">
+        <span id="errorText"></span>
+        <button class="close-btn" onclick="closeErrorMessage()">&times;</button>
+    </div>
+
+    <footer class="hirelink-footer">
+        <p>&copy; 2025 HireLink. All rights reserved.</p>
+    </footer>
+
+    <script src="js/dashboard-student.js"></script>
+</body>
+</html>

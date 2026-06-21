@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics & Reports | HireLink Recruiter</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/analytics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+   <nav class="navbar">
+    <div class="nav-brand">
+       <img src="js/assets/images/logo.jpeg" alt="HireLink logo" class="w-10 h-10 md:w-12 md:h-12 rounded object-contain">
+        <h1>HireLink</h1>
+    </div>
+    <div class="nav-links">
+        <a href="../index.html">Dashboard</a>
+        <a href="job-management.html">Jobs</a>
+        <a href="applicants.html">Applicants</a>
+        <a href="interviews.html">Interviews</a>
+        <a href="analytics.html">Analytics</a>
+ 
+        <a href="company-profile.html">Profile</a>
+        <a href="../student/settings.html" class="nav-settings">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+</nav>
+
+    <main class="content">
+        <header class="page-header">
+            <h1>📊 Analytics & Reports</h1>
+            <p>Placement Season 2026: Comprehensive Performance Metrics</p>
+        </header>
+
+        <section class="analytics-cards">
+            <div class="card border-blue">
+                <h3>Aptitude Cleared</h3>
+                <p class="number" id="aptitudeCleared">0</p>
+            </div>
+            <div class="card border-purple">
+                <h3>GD Cleared</h3>
+                <p class="number" id="gdCleared">0</p>
+            </div>
+            <div class="card border-yellow">
+                <h3>Interview Cleared</h3>
+                <p class="number" id="interviewCleared">0</p>
+            </div>
+            <div class="card border-green">
+                <h3>Final Selections</h3>
+                <p class="number" id="finalSelections">0</p>
+            </div>
+        </section>
+
+        <div class="charts-row">
+            <section class="chart-box">
+                <h2>Hiring Funnel</h2>
+                <div class="canvas-wrapper">
+                    <canvas id="funnelChart"></canvas>
+                </div>
+            </section>
+
+            <section class="chart-box">
+                <h2>Department-wise Placement Rate</h2>
+                <div class="canvas-wrapper">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <section class="chart-box full-width">
+            <h2>Company-wise Selections</h2>
+            <div class="canvas-wrapper trend-height">
+                <canvas id="companyChart"></canvas>
+            </div>
+        </section>
+
+        <section class="chart-box full-width">
+            <h2>Applications per Company</h2>
+            <div class="canvas-wrapper trend-height">
+                <canvas id="applicationCompanyChart"></canvas>
+            </div>
+        </section>
+
+        <section class="chart-box full-width">
+            <h2>Monthly Placement Trend</h2>
+            <div class="canvas-wrapper trend-height">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/chart-setup.js"></script>
+</body>
+</html>

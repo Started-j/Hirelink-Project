@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>alumni</title>
+    <link rel="stylesheet" href="css/alumni.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="../js/assets/Hire.png" alt="HireLink Logo">
+            <span>HireLink</span>
+        </div>
+    
+        <div class="nav-links">
+            <ul>
+                <li><a href="../student/profile.html">Profile</a></li>
+                <li><a href="../student/jobs.html">Jobs</a></li>
+                <li><a href="../student/interview.html">Interview</a></li>
+                <li><a href="calendar.html">Calendar</a></li>
+                <li><a href="../student/alumni.html">Alumni</a></li>
+                <li><a href="../student/ats.html">ATS Resume</a></li>
+                <li><a href="#">Setting</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="alumni-container">
+        <header class="alumni-header">
+            <div class="header-text">
+                <h1>Alumni Network</h1>
+                <p>Connect with your seniors to get career guidance and interview tips.</p>
+            </div>
+            <div class="search-box">
+                <input type="text" id="alumniSearch" placeholder="Search by company or name..." onkeyup="filterAlumni()">
+            </div>
+        </header>
+
+        <main class="alumni-grid" id="alumniGrid">
+            </main>
+    </div>
+
+    <script src="js/alumni.js"></script>
+</body>
+</html>

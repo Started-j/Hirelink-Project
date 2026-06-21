@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>calendar</title>
+    <link rel="stylesheet" href="css/calendar.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="../js/assets/Hire.png" alt="HireLink Logo">
+            <span>HireLink</span>
+        </div>
+    
+        <div class="nav-links">
+            <ul>
+                <li><a href="../student/profile.html">Profile</a></li>
+                <li><a href="../student/jobs.html">Jobs</a></li>
+                <li><a href="../student/interview.html">Interview</a></li>
+                <li><a href="calendar.html">Calendar</a></li>
+                <li><a href="../student/alumni.html">Alumni</a></li>
+                <li><a href="../student/ats.html">ATS Resume</a></li>
+                <li><a href="#">Setting</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="calendar-layout">
+        <main class="calendar-main">
+            <div class="calendar-header">
+                <h2 id="monthDisplay">February 2026</h2>
+                <div class="cal-nav-btns">
+                    <button class="nav-btn">&lt;</button>
+                    <button class="nav-btn">&gt;</button>
+                    <button class="add-event-btn">+ Add Event</button>
+                </div>
+            </div>
+
+            <div class="calendar-grid">
+                <div class="day-label">Sun</div>
+                <div class="day-label">Mon</div>
+                <div class="day-label">Tue</div>
+                <div class="day-label">Wed</div>
+                <div class="day-label">Thu</div>
+                <div class="day-label">Fri</div>
+                <div class="day-label">Sat</div>
+                
+                <div id="calendarDays" class="days-container"></div>
+            </div>
+        </main>
+
+        <aside class="event-sidebar">
+            <h3>Upcoming Events</h3>
+            <div class="event-list" id="eventList">
+                </div>
+        </aside>
+    </div>
+
+    <script src="js/calendar.js"></script>
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal-hidden">
+        <div class="modal-panel">
+            <h3 id="modalTitle">Set Reminder</h3>
+            <div class="modal-body">
+                <label>Event</label>
+                <div id="modalEventInfo"></div>
+                <label>Reminder offset (minutes before)</label>
+                <input id="modalOffset" type="number" value="30" min="1">
+                <label>Or exact datetime (optional)</label>
+                <input id="modalDatetime" type="datetime-local">
+            </div>
+            <div class="modal-actions">
+                <button id="modalSave">Save</button>
+                <button id="modalCancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Profile | HireLink Recruiter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+ 
+ <!-- Navbar -->
+  <nav class="flex justify-between items-center bg-blue-600 p-4 text-white">
+    <div class="flex items-center space-x-2">
+      <img src="js/assets/images/logo.jpeg" alt="HireLink logo" class="w-12 h-12 rounded object-cover">
+      <h1 class="text-xl font-bold">HireLink Recruiter</h1>
+    </div>
+
+    <div class="space-x-4">
+      <a href="../index.html" class="font-semibold underline">Dashboard</a>
+      <a href="job-management.html">Jobs</a>
+      <a href="applicants.html">Applicants</a>
+      <a href="interviews.html">Interviews</a>
+      <a href="analytics.html">Analytics</a>
+    
+      <a href="company-profile.html">Profile</a>
+      <a href="../student/settings.html">Settings</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <section class="profile-container">
+      <h2 class="section-title">🏢 Company Profile</h2>
+      <form id="companyProfileForm" class="profile-form">
+        
+        <div class="form-group">
+          <label for="companyName">Company Name</label>
+          <input type="text" id="companyName" placeholder="Enter company name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="logoUpload">Company Logo</label>
+          <input type="file" id="logoUpload" accept="image/*" />
+          <img id="logoPreview" src="assets/logo.png" alt="Logo Preview" class="logo-preview" />
+        </div>
+
+        <div class="form-group">
+          <label for="companyDescription">Description</label>
+          <textarea id="companyDescription" rows="4" placeholder="Brief description about your company"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="contactEmail">HR Contact Email</label>
+          <input type="email" id="contactEmail" placeholder="hr@yourcompany.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="departments">Departments / Roles Offered</label>
+          <input type="text" id="departments" placeholder="e.g., Software Engineer, Data Analyst" />
+        </div>
+
+        <div class="form-group">
+          <label for="brochureUpload">Upload Brochure</label>
+          <input type="file" id="brochureUpload" accept=".pdf,.docx" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Profile</button>
+          <button type="reset" class="btn-secondary">Reset</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script>
+    const form = document.getElementById("companyProfileForm");
+    const statusHint = document.createElement('p');
+    statusHint.className = 'text-sm mt-2';
+    form.appendChild(statusHint);
+
+    document.getElementById("logoUpload").addEventListener("change", function (event) {
+      const file = event.target.files[0];
+      const preview = document.getElementById("logoPreview");
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    async function loadCompanyProfile() {
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/companies/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success && data.company) {
+          document.getElementById('companyName').value = data.company.name || '';
+          document.getElementById('companyDescription').value = data.company.description || '';
+          document.getElementById('contactEmail').value = data.company.email || '';
+          document.getElementById('departments').value = data.company.industry || '';
+          statusHint.innerHTML = `Status: <strong>${data.company.status === 'active' ? 'Approved' : data.company.status === 'pending' ? 'Pending Approval' : 'Inactive'}</strong>`;
+        } else {
+          statusHint.innerHTML = 'Status: <strong>Pending Approval</strong>';
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const token = localStorage.getItem('authToken');
+      const payload = {
+        name: document.getElementById('companyName').value,
+        description: document.getElementById('companyDescription').value,
+        email: document.getElementById('contactEmail').value,
+        industry: document.getElementById('departments').value,
+        location: 'Not specified',
+        status: 'pending'
+      };
+
+      const response = await fetch('/api/companies', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (data.success) {
+        statusHint.innerHTML = 'Status: <strong>Pending Approval</strong>';
+        alert('✅ Company profile submitted successfully. It is pending admin approval.');
+      } else {
+        alert(data.message || 'Unable to save company profile');
+      }
+    });
+
+    loadCompanyProfile();
+  </script>
+</body>
+</html>

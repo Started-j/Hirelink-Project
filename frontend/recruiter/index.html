@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HireLink | Recruiter Dashboard</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+    <div class="nav-brand">
+       <img src="js/assets/images/logo.jpeg" alt="HireLink logo" class="w-10 h-10 md:w-12 md:h-12 rounded object-contain">
+        <h1>HireLink</h1>
+    </div>
+    <div class="nav-links">
+        <a href="../index.html">Dashboard</a>
+        <a href="job-management.html">Jobs</a>
+        <a href="applicants.html">Applicants</a>
+        <a href="interviews.html">Interviews</a>
+        <a href="analytics.html">Analytics</a>
+      
+        <a href="company-profile.html">Profile</a>
+        <a href="../student/settings.html" class="nav-settings">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+</nav>
+    <main class="container">
+        <header class="dashboard-header">
+            <div>
+                <h2>Recruiter Dashboard</h2>
+                <p>Welcome back! Here's a summary of your hiring progress.</p>
+            </div>
+            <a href="job-management.html" style="text-decoration: none;">
+            <button class="btn-post">+ Post New Job</button>
+            </a>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card blue">
+                <div class="icon-box"><i class="fas fa-briefcase"></i></div>
+                <div class="stat-info"><h3>12</h3><p>Jobs Posted</p></div>
+            </div>
+            <div class="stat-card orange">
+                <div class="icon-box"><i class="fas fa-users"></i></div>
+                <div class="stat-info"><h3>89</h3><p>Applicants</p></div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon-box"><i class="fas fa-user-check"></i></div>
+                <div class="stat-info"><h3>24</h3><p>Shortlisted</p></div>
+            </div>
+            <div class="stat-card purple">
+                <div class="icon-box"><i class="fas fa-calendar-day"></i></div>
+                <div class="stat-info"><h3>06</h3><p>Interviews</p></div>
+            </div>
+        </section>
+
+        <section class="chart-section">
+            <div class="chart-header">
+                <h3>Applicants per Role</h3>
+                <span class="live-badge">Live Updates</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="applicantChart"></canvas>
+            </div>
+        </section>
+    </main>
+    <footer class="main-footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <img src="js/assets/images/logo.jpeg" alt="HireLink Logo">
+            <p>Empowering campus recruitment with smart automation and AI-driven insights.</p>
+        </div>
+
+        <div class="footer-links">
+            <h4>Platform</h4>
+            <ul>
+                <li><a href="../index.html">Dashboard</a></li>
+                <li><a href="job-management.html">Manage Jobs</a></li>
+                <li><a href="analytics.html">Hiring Analytics</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-links">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="help.html">Help Center</a></li>
+                <li><a href="contact.html">Contact Support</a></li>
+                <li><a href="privacy.html">Privacy Policy</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact">
+            <h4>Connect</h4>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>support@hirelink.com</p>
+        </div>
+      </div>
+    
+      <div class="footer-bottom">
+        <p>&copy; 2026 HireLink Recruiter Portal. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/chart-setup.js"></script>
+</body>
+</html>
